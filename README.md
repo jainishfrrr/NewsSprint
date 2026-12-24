@@ -31,9 +31,6 @@ The application focuses on making everyday news reading simple, organized, and a
 | AI-compatible API | Article summarization |
 | LocalStorage | Guest preferences and bookmarks |
 
-## 📸 Screenshots
-
-Add your actual application screenshots here.
 
 ## 🚀 Getting Started
 
