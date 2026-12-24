@@ -1,77 +1,193 @@
-# NewsSprint
+# NewsSprint – Smart News Discovery Platform
 
-A guest-first news reader: React, React Router, Bootstrap 5 and a small Express server that keeps API keys off the client.
+NewsSprint is a modern, guest-first news discovery platform built with React and Express.js. It helps users explore trending stories, search news across categories and countries, save articles, personalize their reading experience, and understand stories through AI-powered summaries.
 
-## Setup
+The application focuses on making everyday news reading simple, organized, and accessible through a clean, responsive interface.
 
-Needs Node.js 20.12 or newer.
+## ✨ Features
+
+- **Advanced Search** – Find news articles by keywords and topics.
+- **Trending News** – Discover trending stories using NewsSprint's own ranking algorithm.
+- **Personalized Feed** – Explore articles based on selected interests.
+- **Bookmarks & Read Later** – Save articles and revisit them anytime.
+- **AI News Summarizer** – Generate quick summaries, key points, and detailed explanations.
+- **Country-Based News** – Browse news from different countries.
+- **Category Browsing** – Explore World, Business, Technology, Sports, Entertainment, Science, Health, and more.
+- **Dark & Light Mode** – Switch between comfortable reading themes.
+- **Reading Statistics** – Track reading activity and engagement.
+- **Breaking News Notifications** – Receive in-app updates while the application is open.
+
+## 🛠️ Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| React 19 | Frontend development |
+| React Router | Application navigation |
+| Bootstrap 5 | Responsive UI |
+| JavaScript | Application logic |
+| Node.js | Backend runtime |
+| Express.js | REST API |
+| GNews API | News data provider |
+| AI-compatible API | Article summarization |
+| LocalStorage | Guest preferences and bookmarks |
+
+## 📸 Screenshots
+
+Add your actual application screenshots here.
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 20.12 or newer
+- npm
+- GNews API key
+- Optional: API key for an OpenAI-compatible AI provider
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/jainishfrrr/NewsSprint.git
+cd NewsSprint
+```
+
+### 2. Install dependencies
 
 ```bash
 npm install
-cp .env.example .env     # then add your keys
 ```
 
-Development uses two terminals:
+### 3. Configure environment variables
+
+Create your local environment file:
+
+**Windows PowerShell**
+```powershell
+Copy-Item .env.example .env
+```
+
+Open `.env` and configure your API credentials:
+
+```env
+GNEWS_API_KEY=your_gnews_api_key
+
+AI_API_KEY=your_ai_api_key
+AI_BASE_URL=https://api.openai.com/v1
+AI_MODEL=your_model_name
+```
+
+AI configuration is optional. Use the base URL and model supported by your chosen provider.
+
+**Important:** Never upload your `.env` file or expose API credentials in frontend code.
+
+### 4. Run the application
+
+Open two separate terminals.
+
+**Terminal 1 – Backend**
+```bash
+npm run server
+```
+
+**Terminal 2 – Frontend**
+```bash
+npm start
+```
+
+Open the application:
+
+- Frontend: http://localhost:3000
+- Backend: http://localhost:5050
+- Health check: http://localhost:5050/api/health
+
+### 5. Production mode
 
 ```bash
-npm run server           # API on http://localhost:5050
-npm start                # app on http://localhost:3000, /api is proxied
+npm run serve
 ```
 
-Production (one process serves the app and the API):
+This builds the frontend and serves the application and API through one Node.js process.
+
+**Note:** NewsSprint requires a Node.js hosting environment. Static-only hosting will not provide backend news services.
+
+## ⚙️ Environment Variables
+
+| Variable | Required | Description |
+|---|---|---|
+| `GNEWS_API_KEY` | Yes | GNews API credentials |
+| `AI_API_KEY` | Optional | AI provider API key |
+| `AI_BASE_URL` | Optional | AI-compatible API endpoint |
+| `AI_MODEL` | Optional | AI model name |
+| `API_PORT` | No | Backend port (default: 5050) |
+| `NEWS_CACHE_MINUTES` | No | News cache duration |
+| `GNEWS_MIN_INTERVAL_MS` | No | Minimum interval between requests |
+
+## 🧪 Testing
+
+Run frontend tests:
 
 ```bash
-npm run serve            # builds, then serves on http://localhost:5050
+npm test
 ```
 
-This app now needs a Node host. A static-only host will show the pages but no news.
-
-## Environment variables (`.env`, server only)
-
-| Name | Required | Purpose |
-| --- | --- | --- |
-| `GNEWS_API_KEY` | yes | News from [GNews](https://gnews.io) |
-| `AI_API_KEY` | for summaries | Key for an OpenAI-compatible chat completions API |
-| `AI_BASE_URL` | for summaries | e.g. `https://api.openai.com/v1` |
-| `AI_MODEL` | for summaries | A model name your provider offers |
-| `API_PORT` | no | Default `5050` (`PORT` from a host takes priority) |
-| `NEWS_CACHE_MINUTES` | no | Default `30` |
-| `GNEWS_MIN_INTERVAL_MS` | no | Default `1100`; lower it on a paid GNews plan |
-
-Without a key the related screen shows a setup message. `.env` is ignored by git. Never prefix a secret with `REACT_APP_`.
-
-**Rotate your GNews key.** Earlier versions of this project had it written into the page source, so treat that key as public.
-
-## Pages
-
-`/` home, `/general` `/world` `/nation` `/business` `/technology` `/sports` `/entertainment` `/science` `/health`,
-`/trending`, `/search`, `/feed`, `/bookmarks`, `/article/:id`, `/article/:id/summary`, `/stats`, `/settings`.
-
-## Limitations
-
-- **GNews free plan:** 100 requests a day, 1 per second, 10 articles per request, 12-hour delay, 30 days of history, excerpts only, non-commercial use. The server caches and queues requests, but a busy day can still use up the quota; older cached results are then shown.
-- **Trending** is NewsSprint's own score (60% coverage shared across publishers, 40% freshness), not a global popularity ranking. "Popular on NewsSprint" counts opens in server memory and resets on restart.
-- **AI summaries** are written from the headline, description and excerpt, not the full article. They are cached on the server and in the browser.
-- **Notifications** work only while a NewsSprint tab is open (checked every 30 minutes). There is no background push; that would need VAPID keys, stored subscriptions and a scheduler. Browsers allow notifications only on HTTPS or localhost.
-- **Guest data** (theme, country, bookmarks, interests, statistics) lives in this browser's `localStorage` and does not sync between devices.
-- **Shared article links** resolve only while the server still remembers the article (it is kept in memory).
-- Behind a reverse proxy, rate limits apply to the proxy's address unless you configure Express `trust proxy`.
-
-## Project layout
-
-```
-server/            Express API: GNews client, AI summaries, limits
-src/services/      The single frontend API client
-src/context/       Theme, country, bookmarks, interests, statistics, alerts
-src/hooks/         News loading, article lookup, notifications, storage
-src/components/    Shared UI
-src/pages/         One file per page (all nine categories share CategoryPage)
-src/utils/         Trending, recommendation and statistics logic
-```
-
-## Tests
+Run backend tests:
 
 ```bash
-npm test                 # frontend
-npm run test:server      # API, against a local stand-in for GNews and the AI provider
+npm run test:server
 ```
+
+## 📁 Project Structure
+
+```text
+NewsSprint/
+├── public/
+├── server/
+│   ├── ai.js
+│   ├── app.js
+│   ├── config.js
+│   ├── gnews.js
+│   └── index.js
+├── src/
+│   ├── components/
+│   ├── context/
+│   ├── hooks/
+│   ├── pages/
+│   ├── services/
+│   └── utils/
+├── .env.example
+├── .gitignore
+├── package.json
+└── README.md
+```
+
+## ⚠️ Limitations
+
+- GNews free-plan usage is subject to its request limits, delays, and content restrictions.
+- Trending scores are calculated internally using coverage and freshness, not global popularity data.
+- Popularity counts are stored in server memory and reset when the server restarts.
+- AI summaries use available article headlines, descriptions, and excerpts rather than guaranteed full article text.
+- Notifications are checked while the application is open; background push notifications are not implemented.
+- Guest preferences, bookmarks, and reading statistics are stored in browser LocalStorage and do not synchronize across devices.
+- Shared article links depend on the server's in-memory article cache.
+
+## 🔐 Security
+
+- API credentials are managed through server-side environment variables.
+- `.env` is excluded from Git using `.gitignore`.
+- Never commit real API keys or private credentials.
+- Previously exposed API credentials should be rotated.
+
+## 👨‍💻 Author
+
+**Jainish Patel**
+
+Computer Engineering Student | Full-Stack Developer
+
+- GitHub: [@jainishfrrr](https://github.com/jainishfrrr)
+- Project: [NewsSprint](https://github.com/jainishfrrr/NewsSprint)
+
+---
+
+⭐ If you find this project interesting, consider giving it a star!
+
+**Built with curiosity and a passion for technology.**
